@@ -1,0 +1,16 @@
+Subject: Software Engineering Opportunity — {{ company_name }}
+
+Hi {{ contact_name }},
+
+{% if custom_hook %}{{ custom_hook }}. {% endif %}I'm a software engineering student passionate about building things that work reliably at scale. I came across {{ company_name }} and was impressed by what you're doing.
+
+I'm comfortable across the stack — Python backends, SQL, REST APIs, and some frontend work — and I pick up new tools quickly. I'd love to contribute to your team, whether as an intern or full-time.
+
+My résumé is attached. Looking forward to hearing from you.
+
+GitHub: https://github.com/your-username
+LinkedIn: https://linkedin.com/in/your-profile
+
+Thank you,
+Your Name
+your@email.com | +91-XXXXXXXXXX

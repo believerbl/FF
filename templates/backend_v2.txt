@@ -1,0 +1,16 @@
+Subject: Backend / Systems Role — {{ company_name }}
+
+Hi {{ contact_name }},
+
+{% if custom_hook %}{{ custom_hook }}. {% endif %}I'm a backend engineer with a focus on high-throughput systems and clean API design. I've been following {{ company_name }} and think there could be a great fit.
+
+My toolkit: Python, FastAPI, Redis, Celery, PostgreSQL, Docker. I've built systems handling 10k+ req/s and care deeply about reliability and observability.
+
+Résumé attached — would love a quick chat.
+
+GitHub: https://github.com/your-username
+LinkedIn: https://linkedin.com/in/your-profile
+
+Best,
+Your Name
+your@email.com

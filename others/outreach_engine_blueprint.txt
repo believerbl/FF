@@ -1,0 +1,199 @@
+=============================================================================
+PROJECT BLUEPRINT: PERSONALIZED COLD OUTREACH ENGINE (1-ON-1 EMAIL AUTOMATOR)
+=============================================================================
+
+-----------------------------------------------------------------------------
+1. CORE IDEA & PROBLEM STATEMENT
+-----------------------------------------------------------------------------
+When reaching out to dozens or hundreds of tech companies (for internships,
+full-time roles, referrals, or freelance B2B clients), two bad options exist:
+  1. Manual 1-by-1 emailing: High quality, but painfully slow and tedious.
+  2. Mass BCC / Forwarding: Fast, but looks automated, shows missing "To:"
+     headers, triggers corporate spam filters, and ruins sender reputation.
+
+SOLUTION:
+A reusable, local-first Python outreach engine that reads structured lead lists
+(CSV/Excel), validates domains, personalizes each message per company and role
+track, attaches the right tailored resume/portfolio PDF, and dispatches
+individual 1-on-1 emails at randomized, human-like intervals with built-in
+tracking, bounce protection, and automated follow-ups.
+
+-----------------------------------------------------------------------------
+2. PRIMARY USE CASES (REUSABLE ACROSS CAMPAIGNS)
+-----------------------------------------------------------------------------
+* Campus / Off-Campus Placements: Sending tailored applications to HR/career
+  inboxes with automatic resume selection (AI/ML vs. Backend vs. General SWE).
+* Cold Referral Outreach: Messaging engineers, founders, and hiring managers
+  with custom company-specific hooks.
+* Freelance & B2B Client Hunting: Pitching marketing agencies, startups, and
+  founders on custom automation, backend, or AI services.
+* Portfolio / Sellable Micro-SaaS: Can be packaged and pitched to agencies
+  as a lightweight, self-hosted internal outreach tool.
+
+-----------------------------------------------------------------------------
+3. RECOMMENDED TECH STACK
+-----------------------------------------------------------------------------
+* Core Language: Python 3.10+
+* Database / State Management: SQLite (zero-setup, local, crash-safe)
+* Email Transport:
+    - Phase 1 (Fast MVP): Gmail SMTP (smtplib) using a Google App Password
+    - Phase 2 (Production): Official Gmail API (OAuth2) for better reliability,
+      thread tracking, and automatic reply/bounce detection
+* Domain & Lead Validation: dnspython (DNS/MX record checks) + regex checks
+* Templating Engine: Jinja2 (dynamic placeholders + phrasing variations)
+* Optional AI Personalization: Gemini API (generates a tailored 1-sentence
+  company hook based on company description or website snippet)
+* Interface:
+    - Phase 1: Command-Line Interface (CLI) via argparse / Typer
+    - Phase 3 (Optional): Local FastAPI backend + Vite/React dashboard for
+      campaign stats, logs, and one-click preview/approval
+
+-----------------------------------------------------------------------------
+4. SYSTEM ARCHITECTURE & CORE MODULES
+-----------------------------------------------------------------------------
+
+[MODULE 1: LEAD INGESTION & PRE-FLIGHT HYGIENE]
+* Imports leads from a CSV file (company_name, contact_name, email, track,
+  custom_note, campaign_id).
+* Deduplication Engine: Checks SQLite history before queuing so you NEVER
+  accidentally email the same company twice across different campaigns.
+* Syntax & Hygiene Filter: Strips whitespace, lowercases addresses, flags
+  malformed emails and obvious typos (e.g., "gamil.com").
+* DNS / MX Record Validator: Queries DNS records for every target domain to
+  verify it actually accepts mail. Marks dead/parked domains as INVALID_DOMAIN
+  so they never bounce and hurt your sender score.
+
+[MODULE 2: MODULAR TRACK & ATTACHMENT ROUTER]
+* Maps each lead's "track" column to the matching email template AND the
+  matching PDF attachment automatically.
+* Example routing map:
+    - Track: "AI_ML"     -> Template_AI.txt      + Resume_AI_ML.pdf
+    - Track: "BACKEND"   -> Template_Backend.txt + Resume_Backend.pdf
+    - Track: "FREELANCE" -> Template_B2B.txt     + Portfolio_OnePager.pdf
+* Attachment Guard: Verifies file existence and checks file size (< 200 KB
+  recommended to avoid spam weight penalties) before queuing.
+
+[MODULE 3: PERSONALIZATION & ANTI-FINGERPRINT ENGINE]
+* Injects per-lead variables: {{company_name}}, {{contact_name}}, {{role}},
+  and {{custom_hook}} into both the Subject Line and Email Body.
+* Template Variant Rotation (Anti-Fingerprinting): Corporate spam filters flag
+  identical message bodies sent across multiple domains. For every track, the
+  engine stores 2 to 3 slightly different phrasings (subject + intro + sign-off)
+  and rotates them automatically across leads.
+* Optional LLM Hook Generator: Feeds a short company summary to the Gemini API
+  to draft a genuine, 1-sentence personalized line, saved into the CSV/DB for
+  human review before sending.
+
+[MODULE 4: DRY-RUN & HUMAN APPROVAL GATE]
+* Mandatory "--dry-run" mode before any live send.
+* Renders the first 3-5 final emails (exact recipient, subject, body, and
+  attached filename) to the terminal or a preview log file.
+* Ensures no broken placeholders (like "Hi {{company_name}}") ever go out.
+
+[MODULE 5: SMART THROTTLER & HUMAN-PACING SCHEDULER]
+* Daily Cap Enforcement: Hard-caps sends per day (e.g., 20-30/day on a
+  personal Gmail account) to stay well under Google's safety limits.
+* Randomized Jitter Delay: Sleeps for a random interval between every email
+  (e.g., random.uniform(180, 420) seconds = 3 to 7 minutes) so traffic never
+  looks like a bot burst.
+* Business Hours Window: Only dispatches emails during high-open hours
+  (e.g., Monday-Friday, 9:30 AM to 5:30 PM IST) and automatically pauses
+  overnight or on weekends.
+* Crash Recovery / Checkpointing: Updates SQLite immediately after each send.
+  If internet drops or laptop shuts down at email #14, restarting picks up
+  cleanly at email #15 without duplicating #1-#14.
+
+[MODULE 6: DELIVERABILITY CIRCUIT BREAKER & FOLLOW-UP ENGINE]
+* Reply & Bounce Watcher (Phase 2 via Gmail API / IMAP): Scans inbox for
+  replies or "Mail Delivery Subsystem" bounce messages and updates lead status
+  to REPLIED or BOUNCED.
+* Bounce Circuit Breaker: Automatically halts the active campaign if bounce
+  rate exceeds a threshold (e.g., > 10%) to protect Gmail reputation.
+* Automated Polite Follow-Up: If a lead stays in SENT status with no reply
+  after X business days (e.g., 5 days), queues one short, non-pushy follow-up
+  in the same email thread (using Message-ID / In-Reply-To headers).
+
+-----------------------------------------------------------------------------
+5. DATA SCHEMA (CSV INPUT & SQLITE TABLES)
+-----------------------------------------------------------------------------
+
+INPUT CSV FORMAT (leads.csv):
+company_name,contact_name,email,track,custom_hook
+"Acme Tech","Hiring Team","careers@acmetech.com","BACKEND","Loved your recent API launch"
+"VisionAI Labs","Priya","priya@visionai.in","AI_ML","Saw your work on real-time CV"
+
+SQLITE TABLES:
+1. campaigns:
+   - id, name, daily_limit, min_delay_sec, max_delay_sec, status, created_at
+2. leads:
+   - id, campaign_id, company_name, contact_name, email (UNIQUE per campaign),
+     track, custom_hook, mx_valid (BOOL), status (PENDING | INVALID_DOMAIN |
+     SENT | BOUNCED | REPLIED | FOLLOWUP_SENT | OPTED_OUT), message_id,
+     sent_at, followup_due_at
+3. send_logs:
+   - id, lead_id, subject_used, template_variant, attachment_path,
+     timestamp, error_message
+
+-----------------------------------------------------------------------------
+6. BUILT-IN ANTI-SPAM & DELIVERABILITY RULES
+-----------------------------------------------------------------------------
+1. Plain Text Over Heavy HTML: Send clean plain text (no marketing banners,
+   no CSS templates, no invisible open-tracking pixels).
+2. Link Budget: Keep clickable links to a maximum of 2 (e.g., GitHub and
+   LinkedIn/Portfolio). Avoid URL shorteners (bit.ly, tinyurl).
+3. Clean Subject Lines: Avoid spam trigger words ("URGENT", "FREE", "ACT NOW",
+   ALL CAPS, or excessive exclamation marks).
+4. Sender Authentication: Always send natively through Google's authenticated
+   servers (Gmail SMTP / Gmail API) to preserve SPF, DKIM, and DMARC alignment.
+5. Warm-Up Ramp: Start Day 1 at 15-20 emails/day, then gradually scale to
+   30-40/day max per personal Gmail account.
+
+-----------------------------------------------------------------------------
+7. PHASED BUILD ROADMAP
+-----------------------------------------------------------------------------
+
+PHASE 1: LEAN CLI MVP (Build Time: 1 Day)
+  - Project folder structure + virtual environment + .env for credentials.
+  - CSV loader + SQLite schema + deduplication check.
+  - DNS/MX validator script (dnspython).
+  - Jinja2 plain-text templates (2-3 variants per track) + PDF attachment map.
+  - Dry-run preview mode + Gmail SMTP sender + randomized 3-7 min throttling.
+  - Goal: Safely send the first 60 company emails in 3 daily batches of 20.
+
+PHASE 2: PRODUCTION RELIABILITY (Build Time: 2-3 Days)
+  - Migrate transport from SMTP to official Gmail API (OAuth2).
+  - Add business-hours scheduler and automatic bounce/reply detection.
+  - Add threaded 1-step follow-up automation (using Gmail threadId).
+  - Add bounce-rate circuit breaker.
+
+PHASE 3: AI LAYER & WEB DASHBOARD (Build Time: 1 Week)
+  - Optional Gemini API script to auto-generate personalized 1-line hooks
+    from company URLs (with manual approve/edit step).
+  - Local FastAPI backend + lightweight Vite/React dashboard to upload CSVs,
+    inspect MX health, preview rendered emails, and track reply rates.
+  - Package cleanly on GitHub as a showcase backend automation project.
+
+-----------------------------------------------------------------------------
+8. SUGGESTED FOLDER STRUCTURE
+-----------------------------------------------------------------------------
+outreach_engine/
+  ├── main.py                  # CLI entry point (validate, preview, send)
+  ├── config.py                # Daily caps, delays, sending hours, track map
+  ├── .env                     # Gmail credentials / API keys (gitignored)
+  ├── db/
+  │   └── database.py          # SQLite models, checkpointing, deduplication
+  ├── core/
+  │   ├── validator.py         # Syntax & DNS/MX record verification
+  │   ├── renderer.py          # Jinja2 rendering & template variant rotation
+  │   ├── mailer.py            # Gmail SMTP / Gmail API transport layer
+  │   └── scheduler.py         # Throttling, jitter delays, business-hour guard
+  ├── templates/
+  │   ├── ai_ml_v1.txt
+  │   ├── ai_ml_v2.txt
+  │   ├── backend_v1.txt
+  │   └── freelance_v1.txt
+  ├── attachments/             # Tailored PDF resumes (< 200 KB each)
+  └── data/
+      ├── leads.csv            # Input company list
+      └── outreach.db          # SQLite state database
+=============================================================================

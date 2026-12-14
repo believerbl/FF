@@ -1,0 +1,18 @@
+Subject: Exploring opportunities at {{ company_name }}
+
+Hi {{ contact_name }},
+
+{% if custom_hook %}{{ custom_hook }} — {% endif %}I came across {{ company_name }} and was genuinely impressed by what you're building in the AI/ML space.
+
+I'm a final-year CS student with hands-on experience in Python, PyTorch, and deploying production ML pipelines. I've worked on computer vision models and NLP systems, and I'd love to explore whether there's a fit — internship, full-time, or project-based.
+
+I've attached my résumé for your reference. Even a 15-minute conversation would be valuable.
+
+GitHub: https://github.com/your-username
+LinkedIn: https://linkedin.com/in/your-profile
+
+Thank you for your time.
+
+Warm regards,
+Your Name
+your@email.com | +91-XXXXXXXXXX

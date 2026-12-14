@@ -1,0 +1,21 @@
+Subject: Automation & Backend Services for {{ company_name }}
+
+Hi {{ contact_name }},
+
+{% if custom_hook %}{{ custom_hook }}. {% endif %}I help growing teams save engineering time by building reliable backend automation — from API integrations and data pipelines to lightweight internal tools.
+
+A few things I've recently delivered for clients:
+- A lead enrichment pipeline that cut manual work by 80%
+- A WhatsApp + email notification system for an e-commerce brand
+- A FastAPI microservice powering a B2B SaaS dashboard
+
+I work lean, ship fast, and document everything. I'd love to understand {{ company_name }}'s biggest backend bottleneck and see if I can help.
+
+Would a 20-minute call this week work?
+
+Portfolio: https://github.com/your-username
+LinkedIn: https://linkedin.com/in/your-profile
+
+Best,
+Your Name
+your@email.com | +91-XXXXXXXXXX

@@ -1,0 +1,16 @@
+Subject: AI/ML Engineering Interest — {{ company_name }}
+
+Hi {{ contact_name }},
+
+{% if custom_hook %}{{ custom_hook }}. {% endif %}I've been following {{ company_name }}'s work and would love to contribute to your AI/ML engineering efforts.
+
+My background spans deep learning (PyTorch/TensorFlow), MLOps, and building data pipelines that go from raw data to deployed models. I enjoy solving ambiguous problems and care about code quality as much as model accuracy.
+
+I'd be happy to share more details or jump on a quick call at your convenience. My résumé is attached.
+
+Portfolio / GitHub: https://github.com/your-username
+LinkedIn: https://linkedin.com/in/your-profile
+
+Best,
+Your Name
+your@email.com

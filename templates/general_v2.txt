@@ -1,0 +1,16 @@
+Subject: Joining {{ company_name }} — Application
+
+Hi {{ contact_name }},
+
+{% if custom_hook %}{{ custom_hook }} — {% endif %}I've been keeping an eye on {{ company_name }} and would love to explore whether there's room for a motivated engineer on your team.
+
+I bring strong fundamentals in Python, solid system design instincts, and a track record of shipping features end-to-end. I thrive in fast-moving environments where ownership matters.
+
+Happy to share more over a quick call. Résumé attached.
+
+GitHub: https://github.com/your-username
+LinkedIn: https://linkedin.com/in/your-profile
+
+Best,
+Your Name
+your@email.com

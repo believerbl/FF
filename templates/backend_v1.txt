@@ -1,0 +1,16 @@
+Subject: Backend Engineering Opportunity at {{ company_name }}
+
+Hi {{ contact_name }},
+
+{% if custom_hook %}{{ custom_hook }} — that caught my attention. {% endif %}I'm reaching out because I admire {{ company_name }}'s engineering culture and would love to explore backend engineering opportunities with your team.
+
+I specialise in building scalable APIs and distributed systems using Python (FastAPI/Django), Go, and PostgreSQL. I enjoy designing systems that are robust, observable, and easy to maintain.
+
+I've attached my résumé. Happy to discuss at any time that suits you.
+
+GitHub: https://github.com/your-username
+LinkedIn: https://linkedin.com/in/your-profile
+
+Thanks,
+Your Name
+your@email.com | +91-XXXXXXXXXX
